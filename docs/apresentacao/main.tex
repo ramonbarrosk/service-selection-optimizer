@@ -1,0 +1,48 @@
+% Apresentação da defesa do TCC
+% Compile com: latexmk  (ou salvando o arquivo no VS Code com o LaTeX Workshop)
+%
+% Notas do apresentador: cada slide tem um \note{...} com o fio da fala do roteiro.
+% Para gerar um PDF com as notas ao lado (para usar com o pdfpc), descomente a linha
+% \setbeameroption abaixo.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tcolorbox}
+\usepackage{appendixnumberbeamer}
+
+% \setbeameroption{show notes on second screen=right}
+
+\input{estilo}
+
+\title{Busca Local Guiada para Seleção de Serviços em Nuvem com SLA Probabilístico}
+\subtitle{Defesa do Trabalho de Conclusão de Curso}
+\author{Ramon Barros de Lima}
+\institute{Orientador: Prof.\ Dr.\ Rian Gabriel Santos Pinheiro\\[2pt]
+  Instituto de Computação\,·\,Universidade Federal de Alagoas}
+\date{Maceió, 2026}
+
+\begin{document}
+
+\input{secoes/01_abertura}
+\input{secoes/02_problema}
+\input{secoes/03_fundamentacao}
+\input{secoes/04_metodo}
+\input{secoes/05_metodologia}
+\input{secoes/06_resultados}
+\input{secoes/07_conclusao}
+\input{secoes/08_apendice}
+
+
+\end{document}

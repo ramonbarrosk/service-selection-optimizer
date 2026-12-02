@@ -1,0 +1,86 @@
+% =====================================================================
+% Bloco 7. Avaliação: instâncias e protocolo (2 min) — slides 14 e 15
+% Parâmetros do irace e "1 contra 20 execuções" estão no apêndice.
+% =====================================================================
+\section{Metodologia}
+
+% ---------------------------------------------------------------- 14. Instâncias
+\begin{frame}{Dois conjuntos de instâncias}
+  \vspace{4pt}
+  \begin{columns}[t]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \bignum{tinta}{94}{instâncias de referência\\Nascimento e Pinheiro (2025)}
+
+      \vspace{12pt}
+      \begin{caixa}\centering
+        ótimo $=$ limite inferior trivial em \alert{92 das 94}:\\
+        quase não diferenciam os métodos
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \bignum{tinta}{75}{instâncias geradas (5 perfis de 15)}
+
+      \vspace{12pt}
+      \begin{caixa}\centering
+        \textbf{T97–T100}: capacidade apertada\\
+        \textbf{C50}: custo ligado à confiabilidade
+      \end{caixa}
+    \end{column}
+  \end{columns}
+
+  \vspace{10pt}
+  \centering{\color{tinta2}$n = m = 100$ \quad·\quad ótimo pelo CPLEX (geradas: provado em
+  68 das 75 com 15 min)}
+  \note{(1 min) As 94 de referência são públicas, com ótimo conhecido pelo CPLEX.
+  Mas em 92 delas o ótimo é igual ao limite inferior trivial, cada tarefa no seu
+  serviço mais barato, então elas pouco diferenciam os métodos. Por isso gerei 75
+  instâncias com o gerador original em C++, em cinco perfis: T97 a T100, com
+  ocupação da capacidade de pelo menos 90\%, e C50, em que o custo é
+  correlacionado com a confiabilidade. O CPLEX provou o ótimo em 68 das 75 com 15
+  minutos.}
+\end{frame}
+
+% ---------------------------------------------------------------- 15. Protocolo
+\begin{frame}{Protocolo experimental}
+  \vspace{4pt}
+  \begin{columns}[t]
+    \begin{column}{0.235\textwidth}
+      \begin{caixa}[height=30mm]\centering
+        {\Large\bfseries 10 s}\\[2pt]{\Large\bfseries 0,55 s}\\[4pt]
+        \small orçamento por execução, construção incluída
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{caixa}[height=30mm]\centering
+        {\Large\bfseries\color{gls}1} {\small\GLS}\\[2pt]
+        {\Large\bfseries\color{ils}20} {\small\ILS}\\[4pt]
+        \small execuções por instância
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{caixa}[height=30mm]\centering
+        {\Large\bfseries irace}\\[6pt]
+        \small calibração em 50 instâncias de treino separadas
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{caixa}[height=30mm]\centering
+        {\Large\bfseries Wilcoxon}\\[6pt]
+        \small pareado por instância
+      \end{caixa}
+    \end{column}
+  \end{columns}
+
+  \vspace{12pt}
+  \centering\color{tinta2}ILS: código Java original dos autores
+  \note{(1 min) Orçamentos fixos de 10 s e 0,55 s por execução, com a construção
+  inicial dentro do tempo nos dois métodos. A GLS não usa números aleatórios:
+  percorre sempre a mesma trajetória (em 3 execuções, só 2 de 263 casos diferiram),
+  por isso uma execução. A ILS é estocástica: 20 execuções estimam o custo médio. A
+  métrica principal, porcentagem de execuções no ótimo, não depende do número de
+  execuções. Os parâmetros da GLS foram calibrados pelo irace em 50 instâncias de
+  treino, separadas das de teste. O Wilcoxon compara, por instância, o custo da GLS
+  com o custo médio da ILS. A ILS é o código Java original.}
+\end{frame}

@@ -1,0 +1,102 @@
+% ---------- Tema e cores ----------
+\usetheme[progressbar=frametitle,numbering=fraction,sectionpage=none]{metropolis}
+
+% Paleta categórica validada (slots 1 e 2), a mesma dos gráficos dos experimentos
+\definecolor{gls}{HTML}{2A78D6}      % GLS
+\definecolor{ils}{HTML}{EB6834}      % ILS
+\definecolor{aqua}{HTML}{1BAF7A}
+\definecolor{tinta}{HTML}{1F2A37}    % texto principal
+\definecolor{tinta2}{HTML}{52514E}   % texto secundário
+\definecolor{fundo}{HTML}{FCFCFB}
+\definecolor{linha}{HTML}{D9D8D3}
+\definecolor{azulescuro}{HTML}{1F3A5F}
+\definecolor{realce}{HTML}{FFF4E5}
+
+\setbeamercolor{normal text}{fg=tinta,bg=fundo}
+\setbeamercolor{frametitle}{bg=azulescuro,fg=white}
+\setbeamercolor{progress bar}{fg=gls,bg=azulescuro!60}
+\setbeamercolor{title separator}{fg=gls}
+\setbeamercolor{alerted text}{fg=ils}
+\setbeamercolor{example text}{fg=gls}
+\setbeamercolor{footline}{fg=tinta2}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamertemplate{caption}{\insertcaption}
+
+% ---------- Atalhos ----------
+\newcommand{\GLS}{\textcolor{gls}{\textbf{GLS}}}
+\newcommand{\ILS}{\textcolor{ils}{\textbf{ILS}}}
+\newcommand{\Vmax}{V_{\max}}
+\newcommand{\Pmax}{P_{\max}}
+\newcommand{\Smax}{S_{\max}}
+\newcommand{\Vres}{V_{\mathrm{res}}}
+\newcommand{\mv}{\textsc{Move}}
+\newcommand{\sw}{\textsc{Swap}}
+\newcommand{\sub}{\textsc{Subst}}
+\newcommand{\fonte}[1]{\par\vfill{\scriptsize\color{tinta2}#1}}
+
+% Número em destaque com legenda
+\newcommand{\bignum}[3]{% cor, número, legenda
+  \begin{minipage}[t]{\linewidth}\centering
+    {\fontsize{26}{28}\selectfont\bfseries\color{#1}#2}\\[2pt]
+    {\small\color{tinta2}#3}
+  \end{minipage}}
+
+% Caixa simples
+\newtcolorbox{caixa}[1][]{colback=white,colframe=linha,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{destaque}[1][]{colback=realce,colframe=ils!60,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{destaqueazul}[1][]{colback=gls!7,colframe=gls!60,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+
+% ---------- TikZ ----------
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  bloco/.style={draw=linha,fill=white,rounded corners=2pt,align=center,
+    minimum height=8mm,inner sep=4pt,font=\small},
+  blocogls/.style={bloco,draw=gls,fill=gls!8},
+  blocoils/.style={bloco,draw=ils,fill=ils!8},
+  seta/.style={->,thick,color=tinta2},
+}
+
+% ---------- pgfplots ----------
+\pgfplotsset{
+  estilobarras/.style={
+    axis line style={draw=linha},
+    tick style={draw=none},
+    ymajorgrids, grid style={draw=linha!60},
+    tick label style={font=\scriptsize,color=tinta2},
+    label style={font=\scriptsize,color=tinta2},
+    legend style={draw=none,fill=none,font=\scriptsize,text=tinta},
+    nodes near coords style={font=\tiny,color=tinta},
+  },
+}
+
+% ---------- Pseudocódigo (sem depender do pacote algorithm) ----------
+\newcounter{algl}
+\newcommand{\kw}[1]{\textbf{\color{azulescuro}#1}}
+\newcommand{\fn}[1]{\textsc{#1}}
+\newcommand{\Li}{\stepcounter{algl}\makebox[4mm][r]{\tiny\color{tinta2}\arabic{algl}}\>}
+\newcommand{\cmt}[1]{\quad{\color{tinta2}\scriptsize$\triangleright$ #1}}
+% \begin{pseudo} ... linhas com \Li \> ... \\ ... \end{pseudo}
+\newenvironment{pseudo}[1][\small]{%
+  \setcounter{algl}{0}#1%
+  \begin{tabbing}\hspace*{6mm}\=\hspace*{4mm}\=\hspace*{4mm}\=\hspace*{4mm}\=\hspace*{4mm}\=\kill}%
+  {\end{tabbing}}
+\newtcolorbox{algobox}[2][]{colback=white,colframe=azulescuro!70,boxrule=0.6pt,arc=2pt,
+  left=4pt,right=6pt,top=2pt,bottom=0pt,
+  title={\small #2},fonttitle=\bfseries,coltitle=white,colbacktitle=azulescuro!85,
+  toptitle=1pt,bottomtitle=1pt,#1}
+
+% ---------- Imagem com espaço reservado ----------
+% \imagem{nome}{largura}{altura}: procura figuras/nome.png, .jpg, .jpeg ou .pdf.
+% Enquanto o arquivo não existir, mostra um quadro tracejado com o nome esperado.
+\newcommand{\imagem}[3]{%
+  \IfFileExists{figuras/#1.png}{\includegraphics[width=#2,height=#3,keepaspectratio]{figuras/#1.png}}{%
+  \IfFileExists{figuras/#1.jpg}{\includegraphics[width=#2,height=#3,keepaspectratio]{figuras/#1.jpg}}{%
+  \IfFileExists{figuras/#1.jpeg}{\includegraphics[width=#2,height=#3,keepaspectratio]{figuras/#1.jpeg}}{%
+  \IfFileExists{figuras/#1.pdf}{\includegraphics[width=#2,height=#3,keepaspectratio]{figuras/#1.pdf}}{%
+  \tikz\node[draw=linha,dashed,thick,fill=white,rounded corners=2pt,minimum width=#2,
+    minimum height=#3,font=\small,text=tinta2,align=center]
+    {imagem\\\texttt{figuras/#1.png}};}}}}}

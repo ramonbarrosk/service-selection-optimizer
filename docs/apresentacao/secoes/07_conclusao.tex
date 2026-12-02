@@ -1,0 +1,85 @@
+% =====================================================================
+% Blocos 11 e 12. Conclusão (2,5 min) e encerramento — slides 22 a 24
+% =====================================================================
+\section{Conclusão}
+
+% ---------------------------------------------------------------- 22. Conclusões
+\begin{frame}{Conclusões e contribuições}
+  \begin{destaqueazul}
+    \textbf{A GLS com memória supera a ILS sem memória?} Sim: melhor e mais rápida
+    nos dois conjuntos, sem perder em nenhuma instância.
+  \end{destaqueazul}
+
+  \vspace{8pt}
+  \begin{columns}[t]
+    \begin{column}{0.32\textwidth}
+      \begin{caixa}[height=22mm]\raggedright
+        \textbf{Custo de arrependimento}\\[2pt]
+        \small funciona junto com a \sub
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{caixa}[height=22mm]\raggedright
+        \textbf{Substituição de serviço}\\[2pt]
+        \small maior efeito: 90 → 16 sem ela
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{caixa}[height=22mm]\raggedright
+        \textbf{Avaliação incremental}\\[2pt]
+        \small SLA em $O(\Vmax)$; serve a outros métodos
+      \end{caixa}
+    \end{column}
+  \end{columns}
+
+  \vspace{8pt}
+  {\color{tinta2}+ 75 instâncias difíceis públicas e ILS em C++ \quad·\quad
+  \texttt{github.com/ramonbarrosk/service-selection-optimizer}}
+  \note{(1 min 30 s) Respondendo à pergunta: a GLS foi melhor e mais rápida que a
+  ILS de referência nos dois conjuntos de instâncias, sem ser pior em nenhuma,
+  inclusive contra a ILS com os mesmos componentes e em C++. O arrependimento
+  penaliza só quem paga acima do mínimo, mas precisa ser escolhido junto com as
+  vizinhanças. A substituição é o componente de maior efeito. A fórmula incremental
+  não foi encontrada na literatura consultada e vale para qualquer restrição que
+  limite o número de falhas independentes, como sistemas $k$ de $n$; aplicada à
+  ILS, cortou o gap para menos da metade. Também ficam públicas as 75 instâncias e
+  a ILS em C++.}
+\end{frame}
+
+% ---------------------------------------------------------------- 23. Limitações
+\begin{frame}{Limitações e trabalhos futuros}
+  \begin{columns}[t]
+    \begin{column}{0.46\textwidth}
+      \textbf{Limitações}
+      \begin{itemize}
+        \item um único tamanho: $n = m = 100$
+        \item poucas C50 com ótimo provado (8 de 15)
+        \item GLS e ILS ainda diferem em \sw\ e GFLS
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Trabalhos futuros}
+      \begin{itemize}
+        \item \emph{features} com confiabilidade
+        \item destruição e reparo
+        \item \sub\ incremental; instâncias maiores
+        \item falhas correlacionadas, versão dinâmica
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{(1 min) Limitações: só $n=m=100$; poucas instâncias C50 com ótimo provado;
+  e a GLS e a ILS ainda diferem no SWAP e na GFLS, então a vantagem não pode ser
+  atribuída só à penalização. Futuro: custos de feature que considerem a
+  confiabilidade (para o C50), vizinhanças de destruição e reparo com modelo exato
+  restrito a poucos serviços (para casos como a instância 100), SUBST incremental,
+  instâncias maiores, falhas correlacionadas e versão dinâmica. Agradeça e abra
+  para perguntas.}
+\end{frame}
+
+% ---------------------------------------------------------------- 24. Encerramento
+\begin{frame}[standout]
+  Obrigado!\\[10pt]
+  {\normalsize Perguntas?}\\[16pt]
+  {\small Ramon Barros de Lima \quad·\quad Orientador: Prof.\ Dr.\ Rian Gabriel Santos Pinheiro}
+  \note{(40 s) Agradeça à banca e ao orientador.}
+\end{frame}

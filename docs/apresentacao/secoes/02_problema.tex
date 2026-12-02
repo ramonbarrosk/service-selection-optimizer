@@ -1,0 +1,288 @@
+% =====================================================================
+% Blocos 2 a 4. Contexto (1,5 min), problema (3 min) e objetivos (1 min)
+% Slides 2 a 6
+% =====================================================================
+\section{Motivação e problema}
+
+% ---------------------------------------------------------------- Nuvem
+\begin{frame}{Computação em nuvem}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \imagem{nuvem}{\linewidth}{55mm}\\[2pt]
+      {\tiny\color{tinta2}Fonte: TatvaSoft,
+      \url{https://www.tatvasoft.com/blog/cloud-computing-models/}}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}\setlength{\itemsep}{8pt}
+        \item recursos \textbf{sob demanda}
+        \item pagamento \textbf{pelo uso}
+        \item \textbf{muitos provedores} e configurações
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{(1 min) Antes, cada empresa mantinha o próprio datacenter, com manutenção,
+  recursos ociosos e pouca escalabilidade. Na nuvem, o provedor cuida da
+  infraestrutura e oferece recursos sob demanda, cobrando pelo uso, graças à
+  virtualização. Nos modelos IaaS, PaaS e SaaS, o provedor assume cada vez mais
+  camadas. Usos comuns: aplicações web, treinamento de modelos, processamento de
+  grandes volumes de dados. Há muitos provedores e configurações: para um mesmo
+  conjunto de tarefas, dezenas de serviços candidatos.}
+\end{frame}
+
+% ---------------------------------------------------------------- SLA
+\begin{frame}{Acordo de Nível de Serviço (SLA)}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \imagem{sla}{\linewidth}{55mm}\\[2pt]
+      {\tiny\color{tinta2}Fonte: SYSIT,
+      \url{https://www.sysit.com.my/it-service-level-agreements/}}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}\setlength{\itemsep}{8pt}
+        \item contrato entre cliente e provedor, com \textbf{metas mensuráveis}
+        \item \textbf{prazo} de cada tarefa
+        \item \alert{nenhum serviço é totalmente confiável}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{(1 min) O cliente não controla a infraestrutura, então a qualidade é
+  garantida por contrato: o SLA, com metas mensuráveis, os SLOs, como
+  disponibilidade de 99,9\% ao mês ou tempo máximo de resposta. Neste trabalho, o
+  requisito é o prazo de cada tarefa. Há violação quando a tarefa termina depois do
+  prazo. Falhas de hardware, sobrecarga e instabilidade de rede nunca somem, então
+  cada serviço tem uma probabilidade de violação, estimada pelo histórico de
+  execuções.}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. Contexto
+\begin{frame}{Alocação de Tarefas}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          tarefa/.style={circle,draw=tinta2,fill=white,minimum size=8mm,font=\small},
+          servico/.style={rectangle,rounded corners=2pt,draw=gls,fill=gls!8,
+            minimum width=28mm,minimum height=9mm,font=\small,align=center}]
+        \node[font=\small\bfseries,color=tinta2] at (0,3.1) {Tarefas};
+        \foreach \i/\y in {1/2.1,2/1.0,3/-0.1,4/-1.2}
+          \node[tarefa] (t\i) at (0,\y) {$t_\i$};
+        \node[font=\small\bfseries,color=tinta2] at (4.4,3.1) {Serviços};
+        \node[servico] (s1) at (4.4,2.2)  {\$\$\$\ \ ·\ \ $p=0{,}01$};
+        \node[servico] (s2) at (4.4,1.1)  {\$\$\ \ \ ·\ \ $p=0{,}10$};
+        \node[servico] (s3) at (4.4,0.0)  {\$\ \ \ \ ·\ \ $p=0{,}30$};
+        \node[servico] (s4) at (4.4,-1.1) {\$\$\ \ \ ·\ \ $p=0{,}05$};
+        \draw[seta] (t1) -- (s1.west);
+        \draw[seta] (t2) -- (s3.west);
+        \draw[seta] (t3) -- (s3.west);
+        \draw[seta] (t4) -- (s4.west);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      Cada serviço tem\\[4pt]
+      \quad \textbf{custo}\\[2pt]
+      \quad \textbf{capacidade}\\[2pt]
+      \quad \textbf{probabilidade $p_j$} de violar o SLA
+
+      \vspace{14pt}
+      \begin{destaque}
+        \textbf{SLA probabilístico}\\[2pt]
+        no máximo 5 violações em 100 tarefas, com chance $\le 10\%$ de ultrapassar
+      \end{destaque}
+    \end{column}
+  \end{columns}
+  \note{(1 min 30 s) Na nuvem, o provedor oferece recursos sob demanda e cobra pelo
+  uso. Para um mesmo conjunto de tarefas há dezenas de serviços candidatos, com
+  custos, capacidades e confiabilidades diferentes. A qualidade é garantida por
+  contrato, o SLA; aqui, o requisito é o prazo de cada tarefa. Como nenhum serviço
+  é totalmente confiável (falhas de hardware, sobrecarga, rede), cada serviço $j$
+  tem uma probabilidade $p_j$ de violar o SLA, estimada pelo histórico de
+  execuções, como no broker de Nascimento e Pinheiro. Não dá para exigir zero
+  violações: o cliente define quantas tolera e com que probabilidade aceita
+  ultrapassar esse número. O SLA vira uma restrição probabilística.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. Problema
+\begin{frame}{O problema}
+  \centering
+  \begin{tikzpicture}[req/.style={bloco,minimum width=33mm,minimum height=16mm,
+      text width=31mm}]
+    \node[req,draw=gls,fill=gls!8] (a) at (0,0)
+      {\textbf{Custo mínimo}\\[2pt]$\min \sum_{i,j} c_{ij}\,x_{ij}$};
+    \node[req] (b) at (3.75,0)
+      {\textbf{Capacidade}\\[2pt]$\sum_{i} r_i\,x_{ij} \le \Vres$};
+    \node[req] (c) at (7.5,0)
+      {\textbf{Limite de serviços}\\[2pt]no máximo $\Smax$ contratados};
+    \node[req,draw=ils,fill=ils!8] (d) at (11.25,0)
+      {\textbf{SLA probabilístico}\\[2pt]$\Pr(V > \Vmax) \le \Pmax$};
+  \end{tikzpicture}
+
+  \vspace{16pt}
+  \begin{caixa}[width=0.86\linewidth]
+    \centering\large
+    Como alocar cada tarefa a um serviço com \textbf{custo mínimo},
+    respeitando as três restrições?
+  \end{caixa}
+
+  \vspace{12pt}
+  {\color{tinta2}NP-difícil \quad·\quad $n = m = 100$: $10^{200}$ alocações possíveis}
+  \note{(1 min) Formule a pergunta. $V$ é o número de tarefas com violação. O
+  problema é NP-difícil, porque generaliza o Bin Packing: mesmo decidir se existe
+  alocação viável é NP-completo. Nas instâncias, 100 tarefas e 100 serviços dão
+  $10^{200}$ alocações. O modelo exato de Nascimento e Pinheiro trata o SLA com
+  branch-and-cut (modelo completo no apêndice).}
+\end{frame}
+
+% ---------------------------------------------------------------- Modelo
+\begin{frame}{Modelo matemático (Nascimento e Pinheiro, 2025)}
+  \small
+  \begin{align*}
+    \min\ & \textstyle\sum_{i\in T}\sum_{j\in S} c_{ij}\,x_{ij}\\
+    \text{s.a.}\ & \textstyle\sum_{j\in S} x_{ij} = 1 && \forall i \in T\\
+    & \textstyle\sum_{i\in T} r_i\,x_{ij} \le \Vres\,y_j && \forall j\in S\\
+    & x_{ij} \le y_j && \forall i\in T,\ j\in S\\
+    & \textstyle\sum_{j\in S} y_j \le \Smax\\
+    & \textstyle\sum_{(i,j)\in\mathcal A} x_{ij} \le n-1 && \forall \mathcal A \notin S^{\Pmax}_{\Vmax}\\
+    & x_{ij},\,y_j \in \{0,1\}
+  \end{align*}
+  \vspace{-4pt}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. Conflito
+\begin{frame}{Exemplo: custo mínimo × restrição de SLA}
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Tarefa & $c_{i1}$ & $c_{i2}$ & $r_i$\\
+        \midrule
+        1 & 4 & 1 & 2\\
+        2 & 3 & 1 & 1\\
+        3 & 3 & 1 & 1\\
+        \midrule
+        $p_j$ & 0,05 & \alert{0,30} & \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{8pt}
+      SLA: $\Vmax = 1$, $\Pmax = 0{,}10$
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Alocação $\sigma$ & Custo & $\Pr(V>1)$ & SLA\\
+        \midrule
+        \rowcolor{ils!10}(2,\,2,\,2) & \textbf{3} & 0,216 & não\\
+        (2,\,1,\,2), (2,\,2,\,1) & 5 & 0,111 & não\\
+        (1,\,2,\,2) & 6 & 0,111 & não\\
+        \rowcolor{gls!12}(2,\,1,\,1) & \textbf{7} & 0,031 & \textbf{sim}\\
+        (1,\,1,\,2), (1,\,2,\,1) & 8 & 0,031 & sim\\
+        (1,\,1,\,1) & 10 & 0,007 & sim\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{10pt}
+      {\large ótimo $=$ \textbf{7}, mais que o dobro do mais barato}
+    \end{column}
+  \end{columns}
+  \note{(1 min) Exemplo pequeno: 3 tarefas, 2 serviços, capacidade 4, até 2
+  serviços. O serviço 1 é confiável e caro; o 2 é barato e pouco confiável. A
+  alocação mais barata custa 3, mas tem probabilidade 0,216 de passar de 1
+  violação. Com uma tarefa no serviço confiável, ainda 0,111. O ótimo custa 7 e
+  mantém no serviço barato justamente a tarefa 1, a que mais economiza lá. Nenhuma
+  alocação viola a capacidade: é o SLA que decide a solução.}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. Custo do SLA
+\begin{frame}{Cálculo da probabilidade de violação do SLA}
+  \begin{columns}[t]
+    \begin{column}{0.52\textwidth}
+      Cada tarefa $i$ viola com probabilidade $q_i = p_{\sigma(i)}$, de forma
+      independente:
+      \[
+        V = \sum_{i=1}^{n} \xi_i,\qquad \xi_i \sim \text{Bernoulli}(q_i)
+      \]
+      $V$ segue a \textbf{binomial de Poisson}. Somar sobre subconjuntos é
+      inviável.
+
+      \vspace{6pt}
+      Recorrência de Barlow e Heidtmann (1984):
+      \[
+        \pi_k(v) = q_k\,\pi_{k-1}(v-1) + (1-q_k)\,\pi_{k-1}(v)
+      \]
+      \[
+        \Pr(V>\Vmax) = 1 - \textstyle\sum_{v=0}^{\Vmax} \pi_n(v)
+      \]
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      {\small Exemplo: $\sigma=(2,1,1)$, $\Vmax=1$}\\[3pt]
+      \begin{tabular}{@{}cccc@{}}
+        \toprule
+        $k$ & $q_k$ & $\pi_k(0)$ & $\pi_k(1)$\\
+        \midrule
+        0 & -- & 1,000 & --\\
+        1 & 0,30 & 0,700 & 0,300\\
+        2 & 0,05 & 0,665 & 0,320\\
+        3 & 0,05 & 0,632 & 0,337\\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\small $\Pr(V>1) = 1 - 0{,}632 - 0{,}337 = 0{,}031 \le 0{,}10$}
+
+      \vspace{8pt}
+      \begin{destaque}\small
+        Custo $O(n\cdot\Vmax)$: cerca de \textbf{4 mil operações} por vizinho, e a
+        vizinhança \mv\ tem quase \textbf{10 mil vizinhos}.
+      \end{destaque}
+    \end{column}
+  \end{columns}
+  \note{(1 min 30 s) Cada tarefa $i$ viola com probabilidade $q_i = p_{\sigma(i)}$,
+  de forma independente, então o número de violações segue a binomial de Poisson.
+  Somar sobre subconjuntos é inviável (com $n=30$, só os subconjuntos de 15 tarefas
+  passam de 155 milhões). A recorrência de Barlow e Heidtmann acrescenta uma tarefa
+  por vez. No exemplo, a solução ótima $(2,1,1)$ do slide anterior: começa com a
+  tarefa 1 no serviço 2 ($q=0{,}30$), depois as duas no serviço 1 ($q=0{,}05$), e
+  chega a $\pi(0)=0{,}632$ e $\pi(1)=0{,}337$, ou seja, 0,031 de probabilidade de
+  violar o SLA, abaixo de 0,10. Guarde esses números: voltam na terceira
+  contribuição. O custo é $O(n\cdot V_{\max})$, cerca de 4 mil operações com
+  $n=100$ e $V_{\max}\approx 42$. Parece pouco, mas a vizinhança MOVE tem quase 10
+  mil vizinhos: é aqui que entra a terceira contribuição.}
+\end{frame}
+
+% ---------------------------------------------------------------- 6. Objetivos
+% Objetivos conforme a Seção 1.1 da monografia.
+\begin{frame}{Objetivos}
+  \begin{destaqueazul}
+    \textbf{Objetivo geral}\\[3pt]
+    Desenvolver uma \textbf{Busca Local Guiada} para o problema e avaliar se ela
+    supera a ILS de referência em \textbf{qualidade} e \textbf{tempo}.
+  \end{destaqueazul}
+
+  \vspace{8pt}
+  \begin{columns}[t]
+    \begin{column}{0.47\textwidth}
+      {\color{gls}\textbf{Método}}\\[4pt]
+      \textbf{1.} \emph{Features} e utilidade que penalizem só o que encarece\\[3pt]
+      \textbf{2.} Avaliação incremental do SLA em $O(\Vmax)$\\[3pt]
+      \textbf{3.} Vizinhança de substituição de serviço
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\color{gls}\textbf{Avaliação}}\\[4pt]
+      \textbf{4.} Ablação: o que cada componente faz\\[3pt]
+      \textbf{5.} GLS contra ILS, em instâncias de referência e mais difíceis\\[3pt]
+      \textbf{6.} A vantagem vem da penalização, dos componentes ou da linguagem?
+    \end{column}
+  \end{columns}
+  \note{(1 min) O objetivo geral é desenvolver uma GLS para o problema e avaliar se
+  ela supera a ILS de Nascimento e Pinheiro em qualidade e em tempo. Três objetivos
+  de método: definir features e utilidade que concentrem as penalidades nas
+  atribuições que encarecem a solução; verificar o SLA de cada movimento em
+  $O(V_{\max})$; e uma vizinhança que atravesse o limite de serviços. Três de
+  avaliação: medir por ablação a contribuição de cada componente; comparar com a
+  ILS nas instâncias de referência e em instâncias mais difíceis geradas para o
+  trabalho; e separar o efeito da penalização, dos componentes e da linguagem,
+  incorporando os componentes à ILS e reimplementando-a em C++.}
+\end{frame}

@@ -1,0 +1,378 @@
+% =====================================================================
+% Blocos 8 a 10. Resultados (6 min) e discussão (5 min) — slides 16 a 21
+% Tabelas completas (ablação, validação C++, C50, instância 100) no apêndice.
+% =====================================================================
+\section{Resultados}
+
+% ---------------------------------------------------------------- 16. Referência
+\begin{frame}{Instâncias de referência: GLS no ótimo em 98,9\% das execuções}
+  \vspace{2pt}
+  \begin{columns}[t]
+    \begin{column}{0.31\textwidth}
+      \bignum{gls}{98,9\%}{execuções no ótimo}\par\vspace{14pt}
+      \bignum{ils}{80,6\%}{\phantom{x}}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \bignum{gls}{0,01\%}{gap médio}\par\vspace{14pt}
+      \bignum{ils}{5,14\%}{\phantom{x}}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \bignum{gls}{0,25 s}{até a melhor solução}\par\vspace{14pt}
+      \bignum{ils}{3,13 s}{\phantom{x}}
+    \end{column}
+  \end{columns}
+
+  \vspace{12pt}
+  \centering
+  \GLS\ melhor em \textbf{76}, igual em 18, \textbf{pior em nenhuma}
+  {\color{tinta2}\small (Wilcoxon, $p \approx 2{,}6\times10^{-23}$; 10 s)}
+  \note{(2 min) Azul é a GLS, laranja a ILS, 10 s por execução. A GLS chega ao
+  ótimo em 93 das 94 instâncias, com gap médio de 0,01\%, e em cerca de 12 vezes
+  menos tempo. Instância a instância, não foi pior em nenhuma. Nas 82 rápidas, a
+  diferença é pequena: a ILS acerta o ótimo na maioria das execuções, mas não em
+  todas. A diferença grande está nas 12 demoradas (método exato com mais de 2 s): a
+  GLS chega ao ótimo em 11; a ILS chega em todas as 20 execuções em apenas 1.}
+\end{frame}
+
+% ---------------------------------------------------------------- 17. Pouco tempo
+\begin{frame}{Com 0,55 s, a GLS supera a ILS com 10 s}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[estilobarras,
+        width=0.62\linewidth,height=58mm,
+        ybar,bar width=16mm,bar shift=0pt,
+        ymin=0,ymax=112,ytick={0,25,50,75,100},
+        ylabel={Execuções no ótimo (\%)},
+        symbolic x coords={g055,i055,i10},
+        xtick={g055,i055,i10},
+        xticklabels={{\GLS\ 0,55 s},{\ILS\ 0,55 s},{\ILS\ 10 s}},
+        x tick label style={font=\small,align=center},
+        enlarge x limits=0.25,
+        nodes near coords,
+        nodes near coords style={/pgf/number format/use comma,
+          /pgf/number format/fixed,/pgf/number format/precision=1,font=\small},
+      ]
+      \addplot[fill=gls,draw=none] coordinates {(g055,95.7)};
+      \addplot[fill=ils,draw=none] coordinates {(i055,3.6) (i10,80.6)};
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{4pt}
+  {\color{tinta2}orçamento 18$\times$ menor \quad·\quad melhor em 76 instâncias, pior em nenhuma}
+  \note{(2 min) Com 0,55 s, a GLS chega ao ótimo em 95,7\% das execuções, contra
+  3,6\% da ILS; gap de 0,22\% contra 20,46\%. Mais forte: a GLS com 0,55 s supera a
+  ILS com 10 s, um orçamento 18 vezes maior, melhor em 76 instâncias e pior em
+  nenhuma. A vantagem não vem só da linguagem: contra a ILS reimplementada em C++
+  com 10 s, a GLS com 0,55 s ainda é melhor em 10 instâncias e pior em nenhuma
+  ($p = 0{,}002$). Volto a isso na discussão.}
+\end{frame}
+
+% ---------------------------------------------------------------- 18. Geradas
+\begin{frame}{Instâncias geradas: gap de 0,4\% contra 25,9\%}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[estilobarras,
+        width=0.78\linewidth,height=58mm,
+        ybar,bar width=6mm,
+        ymin=0,ymax=46,
+        ylabel={Gap médio (\%)},
+        symbolic x coords={T97,T98,T99,T100,C50},
+        xtick=data,
+        x tick label style={font=\small},
+        enlarge x limits=0.12,
+        legend style={at={(0.02,0.98)},anchor=north west,font=\small},
+        legend cell align=left,
+        nodes near coords,
+        nodes near coords style={/pgf/number format/use comma,
+          /pgf/number format/fixed,/pgf/number format/precision=1,font=\scriptsize},
+      ]
+      \addplot[fill=gls,draw=none] coordinates
+        {(T97,0.07) (T98,0.33) (T99,0.33) (T100,0.40) (C50,0.88)};
+      \addplot[fill=ils,draw=none] coordinates
+        {(T97,15.56) (T98,31.26) (T99,31.73) (T100,40.63) (C50,10.09)};
+      \legend{GLS, ILS}
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{4pt}
+  \GLS\ melhor nas \textbf{75} instâncias
+  {\color{tinta2}\small (Wilcoxon, $p \approx 5{,}3\times10^{-23}$; 10 s)}
+  \note{(2 min) Nas instâncias geradas, a GLS foi melhor nas 75, sem empates, e em
+  cada perfil nas 15. A ILS perde desempenho rápido com a falta de folga: gap de
+  15,6\% a 40,6\% nos perfis T. Nas 11 instâncias T em que não acha o ótimo, a GLS
+  fica a no máximo 3 unidades dele. Achado inesperado: em 55 das 60 instâncias T, o
+  ótimo continua igual ao limite inferior. O aperto da capacidade não afastou o
+  ótimo, mas dificultou encontrá-lo: virou um problema de empacotamento, e o CPLEX
+  também levou de 4 a 6 vezes mais tempo.}
+\end{frame}
+
+\section{Discussão}
+
+% ---------------------------------------------------------------- 19. Ablação
+\begin{frame}{Ablação: efeito de cada componente}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering
+      {\small Ótimos nas 94 instâncias, 0,55 s}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[estilobarras,
+            xbar,bar width=4.2mm,
+            scale only axis,width=0.42\linewidth,height=46mm,
+            xmin=0,xmax=105,
+            symbolic y coords={fin,s,i,gfls,pura},
+            ytick={fin,s,i,gfls,pura},
+            yticklabels={+ arrependimento,+ substituição,+ incremental,+ GFLS,GLS pura},
+            y tick label style={font=\small},
+            xmajorgrids,ymajorgrids=false,
+            enlarge y limits=0.15,
+            nodes near coords,
+            nodes near coords style={font=\small},
+          ]
+          \addplot[fill=gls,draw=none] coordinates
+            {(22,pura) (21,gfls) (64,i) (87,s) (90,fin)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      {\small Ótimos, com avaliação incremental}\\[4pt]
+      \renewcommand{\arraystretch}{1.4}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & sem arrep. & com arrep.\\
+        \midrule
+        sem \sub & 64 & \cellcolor{ils!15}\textbf{16}\\
+        com \sub & 87 & \cellcolor{gls!15}\textbf{90}\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \note{(2 min) Ablação com 0,55 s, porque com 10 s quase todas as variantes acham
+  o ótimo. A GFLS sozinha não muda o resultado. A avaliação incremental leva de 21
+  a 64 ótimos sem mudar a trajetória. A substituição leva a 87, e o arrependimento
+  a 90. Na tabela: o arrependimento sem a substituição derruba de 64 para 16. O
+  porquê: o arrependimento empurra as tarefas para o seu serviço mais barato, que
+  muitas vezes não está empregado; sem a substituição, essa pressão esbarra no
+  limite $S_{\max}$. Na variante sem substituição, 85\% dos candidatos rejeitados
+  são barrados pelo limite de serviços, contra 58\% na configuração final. Tabela
+  completa no apêndice.}
+\end{frame}
+
+% ---------------------------------------------------------------- Ablação completa
+\begin{frame}{Ablação completa (0,55 s, 94 instâncias)}
+  \centering
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    & Configuração & Ótimos & Gap (\%) & t (s)\\
+    \midrule
+    GLS pura & -- & 22 & 7,36 & 0,47\\
+    + GFLS & I0 S0 R0 & 21 & 7,44 & 0,48\\
+    + avaliação incremental & I1 S0 R0 & 64 & 2,41 & 0,30\\
+    + substituição de serviço & I1 S1 R0 & 87 & 0,43 & 0,10\\
+    + arrependimento (final) & I1 S1 R1 & \textbf{90} & \textbf{0,19} & 0,09\\
+    \midrule
+    sem avaliação incremental & I0 S1 R1 & 84 & 1,35 & 0,29\\
+    sem substituição de serviço & I1 S0 R1 & 16 & 5,67 & 0,47\\
+    sem arrependimento & I1 S1 R0 & 87 & 0,43 & 0,10\\
+    com recálculo de $\lambda$ & I1 S1 R1 L1 & 90 & 0,22 & 0,09\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  \raggedright\small
+  O recálculo de $\lambda$ sozinho ajuda (I1 S0 L1 R0: 82 ótimos), mas não soma
+  nada na configuração final.
+  \note{Tabela completa da ablação. De cima para baixo: a construção acumulada até a configuração final. Embaixo: o efeito de tirar cada componente dela. Com 10 s quase todas as variantes acham o ótimo, por isso a ablação usa 0,55 s.}
+\end{frame}
+
+% ---------------------------------------------------------------- 20. ILS reforçada
+\begin{frame}{Mesmo com os componentes da GLS e em C++, a ILS não a supera}
+  \centering
+  {\small Gap médio (\%), 10 s por execução}\\[2pt]
+  \begin{tikzpicture}
+    \begin{axis}[estilobarras,name=ref,
+        xbar,bar width=4mm,bar shift=0pt,
+        scale only axis,width=0.26\linewidth,height=46mm,
+        xmin=0,xmax=7.5,
+        title={\small 94 de referência},
+        symbolic y coords={gls,iscpp,cpp,is,orig},
+        ytick={gls,iscpp,cpp,is,orig},
+        yticklabels={GLS,ILS + I + S (C++),ILS (C++),ILS + I + S (Java),ILS original (Java)},
+        y tick label style={font=\small},
+        xmajorgrids,ymajorgrids=false,xticklabels={},
+        enlarge y limits=0.13,
+        nodes near coords,
+        nodes near coords style={/pgf/number format/use comma,
+          /pgf/number format/fixed,/pgf/number format/precision=2,font=\scriptsize},
+      ]
+      \addplot[fill=ils,draw=none] coordinates
+        {(5.14,orig) (1.34,is) (3.19,cpp) (1.18,iscpp)};
+      \addplot[fill=gls,draw=none] coordinates {(0.01,gls)};
+    \end{axis}
+    \begin{axis}[estilobarras,at={(ref.east)},anchor=west,xshift=6mm,
+        xbar,bar width=4mm,bar shift=0pt,
+        scale only axis,width=0.26\linewidth,height=46mm,
+        xmin=0,xmax=36,
+        title={\small 75 geradas},
+        symbolic y coords={gls,iscpp,cpp,is,orig},
+        ytick={gls,iscpp,cpp,is,orig},yticklabels={},
+        xmajorgrids,ymajorgrids=false,xticklabels={},
+        enlarge y limits=0.13,
+        nodes near coords,
+        nodes near coords style={/pgf/number format/use comma,
+          /pgf/number format/fixed,/pgf/number format/precision=2,font=\scriptsize},
+      ]
+      \addplot[fill=ils,draw=none] coordinates
+        {(25.86,orig) (10.48,is) (17.13,cpp) (9.28,iscpp)};
+      \addplot[fill=gls,draw=none] coordinates {(0.40,gls)};
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{4pt}
+  {\color{tinta2}I = avaliação incremental \quad·\quad S = substituição}
+  \note{(1 min 30 s) Duas explicações alternativas para a vantagem: os componentes
+  de busca local e a linguagem. Incorporei a avaliação incremental e a
+  substituição ao código Java da ILS e reimplementei a ILS em C++, validada contra o
+  Java com o mesmo número de iterações (apêndice). Com os componentes, o gap da ILS
+  cai para menos da metade nos dois conjuntos: os componentes servem a outros
+  métodos. Em C++, a ILS também melhora. Mas a melhor ILS, com I + S em C++, ainda é
+  pior que a GLS em 9 das 94 (todas demoradas) e em todas as 75 geradas. Nenhuma
+  versão da ILS supera a GLS em instância alguma.}
+\end{frame}
+
+% ---------------------------------------------------------------- Validação C++
+\begin{frame}{Validação da ILS reimplementada em C++}
+  \centering
+  {\small Mesmo número de iterações (uma chamada de 10.000), 20 execuções por versão}\\[6pt]
+  \small\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lcccc@{\hspace{14pt}}cccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{ILS original} & \multicolumn{4}{c}{ILS + I + S}\\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+    Inst. & Java & C++ & $p$ & razão & Java & C++ & $p$ & razão\\
+    \midrule
+    5   & 105,00 & 104,90 & 0,92 & 3,1 & 103,75 & 105,05 & 0,08 & 1,4\\
+    11  & 109,80 & 109,50 & 0,38 & 3,3 & 109,00 & 108,05 & 0,29 & 1,6\\
+    28  & 184,70 & 170,40 & 0,09 & 4,4 & 136,20 & 130,90 & 0,01$^*$ & 1,9\\
+    100 & 405,25 & 397,30 & 0,96 & 5,2 & 159,95 & 158,15 & 0,37 & 1,6\\
+    128 & 137,10 & 138,50 & 0,96 & 3,4 & 128,65 & 127,30 & 0,34 & 1,5\\
+    129 & 112,35 & 113,05 & 0,38 & 3,2 & 109,20 & 110,35 & 0,33 & 1,7\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{6pt}
+  \raggedright\small
+  Teste de Mann-Whitney (amostras independentes). Nas outras 4 instâncias
+  validadas, as duas versões sempre chegam ao mesmo custo.\\
+  $^*$Repetida com 60 execuções por versão: 134,43 contra 133,98, $p = 0{,}98$.
+  \note{Para garantir que a versão em C++ é o mesmo algoritmo, comparei as duas com o mesmo número de iterações, e não com o mesmo tempo: assim a velocidade não interfere. Nenhuma diferença significativa na ILS original; na versão I + S, só a instância 28, o que é esperado ao acaso em 10 testes, e com 60 execuções a diferença some. A versão em C++ é 2,6 a 5,2 vezes mais rápida.}
+\end{frame}
+
+% ---------------------------------------------------------------- Componentes na ILS
+\begin{frame}{Componentes da GLS na ILS, 0,55 s}
+  \centering
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Método & No ótimo (\%) & Gap (\%) & Pior / igual / melhor que a GLS\\
+    \midrule
+    ILS original (Java) & 3,6 & 20,46 & 94 / 0 / 0\\
+    ILS + I (Java) & 48,6 & 9,18 & 92 / 2 / 0\\
+    ILS + S (Java) & 43,1 & 4,13 & 91 / 3 / 0\\
+    ILS + I + S (Java) & 44,9 & 4,13 & 90 / 4 / 0\\
+    ILS original (C++) & 39,1 & 8,99 & 93 / 1 / 0\\
+    ILS + I + S (C++) & 48,1 & 3,54 & 91 / 3 / 0\\
+    \midrule
+    \GLS & \textbf{95,7} & \textbf{0,22} & --\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  \raggedright
+  Cada componente melhora muito a ILS, mas os efeitos não se somam: I + S não
+  difere de forma significativa de I nem de S.
+  \note{Com orçamento curto, as diferenças entre variantes ficam maiores. A avaliação incremental acelera a busca; a substituição corta o gap, porque tira a ILS das armadilhas do limite $S_{\max}$. A linguagem tem efeito da mesma ordem da avaliação incremental. Nenhuma variante supera a GLS em instância alguma.}
+\end{frame}
+
+% ---------------------------------------------------------------- 21. Limites
+\begin{frame}{Onde a GLS ainda fica longe do ótimo}
+  \begin{columns}[t]
+    \begin{column}{0.46\textwidth}
+      \textbf{Perfil C50}\\
+      {\small\color{tinta2}custo ligado à confiabilidade}
+
+      \vspace{8pt}
+      \begin{columns}[t]
+        \begin{column}{0.48\linewidth}
+          \bignum{gls}{1,6\%}{gap \GLS}
+        \end{column}
+        \begin{column}{0.48\linewidth}
+          \bignum{ils}{9,8\%}{gap \ILS}
+        \end{column}
+      \end{columns}
+
+      \vspace{10pt}
+      o SLA obriga a pagar acima do mínimo: o arrependimento guia menos
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Instância 100}\\
+      {\small\color{tinta2}capacidade 98\% ocupada}
+
+      \vspace{8pt}
+      \begin{columns}[t]
+        \begin{column}{0.48\linewidth}
+          \bignum{gls}{102}{\GLS}
+        \end{column}
+        \begin{column}{0.48\linewidth}
+          \bignum{tinta}{101}{ótimo}
+        \end{column}
+      \end{columns}
+
+      \vspace{10pt}
+      o último passo exige trocar \textbf{6 serviços} de uma vez
+    \end{column}
+  \end{columns}
+  \note{(1 min 30 s) C50: custos correlacionados com a confiabilidade, então o SLA
+  obriga parte das tarefas a pagar acima do mínimo. Nas 8 instâncias com ótimo
+  provado, a GLS acerta 2 e tem gap de 1,64\%; a ILS não acerta em nenhuma execução
+  e tem 9,78\%. Nas 7 sem ótimo provado, os dois métodos superam em 10 s a solução do
+  CPLEX após 15 min, e a solução da GLS é a melhor conhecida. Interpretação: o
+  arrependimento guia bem quando o ótimo está perto do limite inferior, e menos
+  quando o SLA obriga a pagar acima do mínimo. Instância 100: a única das 94 em que
+  a GLS não alcança o ótimo (ILS: média 425,7). A ocupação é de 98\% (mediana de
+  60\%) e o SLA não é o problema. Do 102 ao ótimo é preciso trocar 6 serviços ao
+  mesmo tempo; nem a SUBST nem um reempacotamento exato de 4 serviços encontra esse
+  movimento, e com 120 s a GLS estagna em 102. Motiva vizinhanças de destruição e
+  reparo.}
+\end{frame}
+
+% ---------------------------------------------------------------- C50 sem ótimo provado
+\begin{frame}{C50 sem ótimo provado: a GLS dá a melhor solução conhecida}
+  \centering
+  {\small 7 instâncias em que o CPLEX parou em 15 min}\\[6pt]
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{CPLEX 15 min} & \ILS\ 10 s & \GLS\ 10 s\\
+    \cmidrule(lr){2-3}
+    Inst. & lim. inf. & solução & médio & custo\\
+    \midrule
+    1502 & 210,0 &  502 & 352,45 & \textbf{323}\\
+    1504 & 166,9 &  934 & 227,45 & \textbf{202}\\
+    1506 & 264,7 &  437 & 362,75 & \textbf{332}\\
+    1508 & 190,3 &  868 & 449,40 & \textbf{416}\\
+    1509 & 206,2 & 1064 & 276,55 & \textbf{254}\\
+    1513 & 190,0 &  272 & 226,65 & \textbf{203}\\
+    1515 & 229,4 &  347 & 329,35 & \textbf{290}\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{8pt}
+  {\color{tinta2}em 10 s, os dois métodos superam o CPLEX após 15 min}
+  \note{(1 min) Nas 7 instâncias C50 sem ótimo provado, os dois métodos superam em
+  10 s a solução que o CPLEX tinha após 15 minutos, e a GLS dá a melhor solução
+  conhecida em todas. Ressalva: ali a referência do gap é a própria GLS, então o
+  gap dela é nulo por construção; as conclusões sobre o C50 se apoiam em poucos
+  casos (8 com ótimo provado).}
+\end{frame}

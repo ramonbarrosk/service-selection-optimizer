@@ -1,0 +1,313 @@
+% =====================================================================
+% Apêndice: slides de apoio para as perguntas da banca (não contam na numeração)
+% =====================================================================
+\appendix
+
+\begin{frame}[standout]
+  Slides de apoio
+\end{frame}
+
+% ---------------------------------------------------------------- Contexto
+\newcommand{\cli}[1]{\cellcolor{gls!22}#1}
+\newcommand{\prv}[1]{\cellcolor{azulescuro!80}\textcolor{white}{#1}}
+\begin{frame}{Apoio: Computação em nuvem}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[caixaA/.style={bloco,text width=52mm,align=left,font=\small}]
+        \node[caixaA] (dc) {\textbf{Antes: datacenter próprio}\\[2pt]
+          \footnotesize manutenção pelo cliente, recursos ociosos, pouca escalabilidade};
+        \node[caixaA,draw=gls,fill=gls!8,below=7mm of dc] (cl) {\textbf{Nuvem}\\[2pt]
+          \footnotesize o provedor cuida da infraestrutura e oferece recursos
+          \textbf{sob demanda}, cobrando \textbf{pelo uso}};
+        \draw[->,very thick,color=gls] (dc) -- (cl);
+      \end{tikzpicture}
+
+      \vspace{8pt}
+      \raggedright\footnotesize
+      Viabilizada pela \textbf{virtualização}: um servidor físico é compartilhado
+      por máquinas virtuais de vários clientes.\\[4pt]
+      Usos comuns: aplicações web, treinamento de modelos de aprendizado de
+      máquina, processamento de grandes volumes de dados.
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \textbf{Modelos de serviço} {\small(NIST)}\\[4pt]
+      \centering\scriptsize
+      \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}l|c|c|c@{}}
+        & \textbf{IaaS} & \textbf{PaaS} & \textbf{SaaS}\\[1pt]
+        Aplicação & \cli{cliente} & \cli{cliente} & \prv{provedor}\\
+        Ambiente de execução & \cli{cliente} & \prv{provedor} & \prv{provedor}\\
+        Sistema operacional & \cli{cliente} & \prv{provedor} & \prv{provedor}\\
+        Máquinas, rede, disco & \prv{provedor} & \prv{provedor} & \prv{provedor}\\
+      \end{tabular}
+
+      \vspace{8pt}
+      \raggedright
+      \begin{destaqueazul}\footnotesize
+        Muitos provedores, modelos e configurações: para um mesmo conjunto de
+        tarefas, há \textbf{dezenas de serviços candidatos}, com custos, capacidades
+        e confiabilidades diferentes. Escolher o serviço de cada tarefa
+        \textbf{deixa de ser trivial}.
+      \end{destaqueazul}
+    \end{column}
+  \end{columns}
+  \note{Antes, cada empresa mantinha o próprio datacenter, com manutenção, recursos
+  ociosos e pouca escalabilidade. Na nuvem, o provedor cuida da infraestrutura e
+  oferece recursos sob demanda, cobrando pelo uso, graças à virtualização. O NIST
+  define cinco características: autoatendimento, acesso pela rede, agrupamento de
+  recursos, elasticidade e uso medido. Nos modelos IaaS, PaaS e SaaS, o provedor
+  assume cada vez mais camadas. O ponto para o trabalho: há muitos serviços
+  candidatos, e escolher o de cada tarefa é um problema de otimização.}
+\end{frame}
+
+\begin{frame}{Apoio: Acordo de Nível de Serviço (SLA)}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \small
+      O cliente não controla a infraestrutura, então a qualidade é garantida por
+      contrato: o \textbf{SLA}, com metas mensuráveis (SLOs).
+      \begin{itemize}
+        \item disponibilidade mínima de 99,9\% ao mês;
+        \item tempo máximo de resposta;
+        \item \textbf{prazo para concluir cada tarefa}.
+      \end{itemize}
+      \vspace{2pt}
+      Há \textbf{violação} quando uma meta não é cumprida: a tarefa termina depois
+      do prazo, o serviço fica fora do ar.
+
+      \vspace{6pt}
+      \begin{destaque}\small
+        Falhas de hardware, sobrecarga e instabilidade de rede nunca somem:
+        \textbf{nenhum serviço é totalmente confiável}.
+      \end{destaque}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{De onde vem a probabilidade de violação?}\\[6pt]
+      \centering
+      \begin{tikzpicture}[node distance=6mm]
+        \node[bloco,text width=38mm] (h) {histórico de execuções\\de cada serviço};
+        \node[blocogls,text width=38mm,below=of h] (b) {\emph{broker} de otimização};
+        \node[bloco,text width=38mm,below=of b] (p) {$p_j$ = fração das execuções\\que violaram o SLA no serviço $j$};
+        \draw[seta] (h) -- (b); \draw[seta] (b) -- (p);
+      \end{tikzpicture}
+
+      \vspace{6pt}
+      \raggedright\small
+      A cada nova execução, o histórico é atualizado e a alocação pode ser refeita
+      com as novas probabilidades.
+    \end{column}
+  \end{columns}
+  \note{Ao migrar para a nuvem, o cliente passa a depender do provedor, e a
+  qualidade esperada vira contrato: o SLA, com objetivos mensuráveis. Neste
+  trabalho, o requisito é o prazo de cada tarefa. Como nenhum serviço é totalmente
+  confiável, cada execução tem alguma probabilidade de violar. Nascimento e
+  Pinheiro descrevem um broker que estima essa probabilidade pela fração de
+  execuções que violaram o SLA em cada serviço. Usamos o caso mais simples: uma
+  probabilidade por serviço.}
+\end{frame}
+
+
+
+% ---------------------------------------------------------------- Fundamentação
+
+% ---------------------------------------------------------------- Método
+
+\begin{frame}{Apoio: GFLS na GLS proposta: uma subvizinhança por serviço}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \small
+      Um movimento entre os serviços $a$ e $b$ (\mv, \sw\ ou \sub) só é avaliado se
+      \textbf{$a$ ou $b$ estiver ativo}.
+
+      \vspace{6pt}
+      \textbf{Regras dos bits de ativação}
+      \begin{itemize}
+        \item início de cada ciclo: \textbf{todos} os serviços ativos;
+        \item movimento aplicado: ativa os \textbf{serviços envolvidos};
+        \item \emph{feature} $(i,j)$ penalizada: ativa o serviço $j$;
+        \item descida sem melhora: \textbf{desativa todos};
+        \item nenhum serviço ativo: a descida termina.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[s/.style={draw=tinta2,fill=white,minimum width=7mm,
+          minimum height=7mm,rounded corners=1pt,font=\tiny}]
+        \foreach \x/\on in {0/0,1/1,2/0,3/0,4/1}{
+          \ifnum\on=1
+            \node[s,draw=gls,fill=gls!25,thick] (s\x) at (\x*0.9,0) {$s_{\x}$};
+          \else
+            \node[s] (s\x) at (\x*0.9,0) {$s_{\x}$};
+          \fi}
+        \node[font=\scriptsize,color=tinta2,align=center] at (1.8,-0.9)
+          {depois de penalizar $(i,s_1)$ e $(k,s_4)$:\\só pares com $s_1$ ou $s_4$};
+      \end{tikzpicture}
+
+      \vspace{10pt}
+      \begin{caixa}\small
+        Diferença da formulação original: desativa todos os serviços de uma vez ao
+        fim da descida. É seguro, porque nesse momento nenhum contém movimento de
+        melhora.
+      \end{caixa}
+    \end{column}
+  \end{columns}
+  \note{A escolha natural no GAP seria uma subvizinhança por tarefa; aqui é por
+  serviço, porque a SUBST envolve pares de serviços. Na ablação, a GFLS sozinha não
+  muda o resultado (21 contra 22 ótimos), mas faz parte da configuração calibrada.}
+\end{frame}
+
+
+
+\begin{frame}{Apoio: derivação algébrica da avaliação incremental}
+  \small
+  Recorrência ao acrescentar a tarefa $i$ com probabilidade $p$
+  ($\pi^{-a}(-1)=0$): \quad
+  $\pi(v) = (1-p)\,\pi^{-a}(v) + p\,\pi^{-a}(v-1)$
+
+  \vspace{4pt}
+  Somando para $v = 0,\dots,\Vmax$:
+  \begin{align*}
+    \Pr(V \le \Vmax)
+    &= \sum_{v=0}^{\Vmax} \pi^{-a}(v)
+       \;-\; p \sum_{v=0}^{\Vmax} \pi^{-a}(v)
+       \;+\; p \sum_{v=0}^{\Vmax-1} \pi^{-a}(v)\\
+    &= \sum_{v=0}^{\Vmax} \pi^{-a}(v) \;-\; p\,\pi^{-a}(\Vmax)
+  \end{align*}
+  Como $P_V = 1 - \Pr(V \le \Vmax)$:
+  \[
+    P_V(p) = 1 - \sum_{v=0}^{\Vmax} \pi^{-a}(v) + p\,\pi^{-a}(\Vmax)
+    \quad\Rightarrow\quad
+    P_V(p_b) - P_V(p_a) = (p_b - p_a)\,\pi^{-a}(\Vmax)
+  \]
+  \note{As duas últimas somas se cancelam, exceto o termo $v = V_{\max}$. O
+  primeiro termo não depende de $p$, então a diferença entre os dois serviços é só
+  $(p_b - p_a)\,\pi^{-a}(V_{\max})$.}
+\end{frame}
+
+% ---------------------------------------------------------------- Metodologia
+\begin{frame}{Apoio: Parâmetros calibrados pelo irace}
+  \centering
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    Parâmetro & Descrição & Valor\\
+    \midrule
+    $\alpha$ & escala de $\lambda = \alpha\, g(\sigma_0)/n$ & 0,997\\
+    $R$ & rodadas de penalização por ciclo & 79\\
+    -- & \emph{features} penalizadas por rodada & até 3\\
+    -- & recálculo completo da distribuição & a cada 32 \mv\\
+    -- & componentes ativos & GFLS, \sub, arrep., incremental\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{10pt}
+  \raggedright\small
+  \begin{itemize}
+    \item 50 instâncias de treino (sementes a partir de 10001), 3.000 execuções de
+      10 s, minimizando o gap em relação ao limite inferior.
+    \item Ponto de partida: $\alpha = 0{,}3$, $R = 30$, todas as empatadas
+      penalizadas.
+    \item As instâncias de teste não foram usadas na calibração.
+  \end{itemize}
+  \note{O irace seleciona configurações por corridas iteradas com o teste de Friedman. Foram ajustados $\alpha$, $R$, o número de features penalizadas e quatro opções binárias. A avaliação incremental ficou de fora porque só muda a velocidade. As 94 de referência ficaram fora do treino porque quase toda configuração acha o ótimo nelas.}
+\end{frame}
+
+\begin{frame}{Apoio: Por que uma execução da GLS e 20 da ILS?}
+  \small
+  \begin{itemize}
+    \item A GLS \textbf{não usa números aleatórios}: a ordem de exame dos vizinhos e
+      os desempates são fixos, e ela percorre a mesma trajetória em toda execução.
+    \item Execuções só diferem se o orçamento acabar em pontos diferentes da
+      trajetória. Com 3 execuções por instância, isso ocorreu em \textbf{2 de 263}
+      casos.
+    \item A ILS é estocástica: 20 execuções estimam o seu custo médio por instância.
+    \item Por isso a métrica principal é a \textbf{porcentagem das execuções no
+      ótimo}, que não depende do número de execuções.
+    \item O Wilcoxon compara, por instância, o custo da GLS com o custo médio da ILS.
+  \end{itemize}
+  \note{Pergunta provável da banca. A GLS é determinística; as 20 execuções da ILS servem para estimar bem o seu custo médio. A métrica de execuções no ótimo é comparável entre 1 e 20 execuções.}
+\end{frame}
+
+
+% ---------------------------------------------------------------- Resultados
+\begin{frame}{Apoio: O perfil C50: onde a GLS fica mais longe do ótimo}
+  \begin{columns}[t]
+    \begin{column}{0.44\textwidth}
+      \small
+      Custos correlacionados com a confiabilidade: o SLA \textbf{obriga} parte das
+      tarefas a pagar acima do mínimo.
+
+      \vspace{4pt}
+      Nas 8 instâncias com ótimo provado:\\[2pt]
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        & GLS & ILS\\
+        \midrule
+        Ótimos & 2 de 8 & 0 execuções\\
+        Gap médio & \textbf{1,64\%} & 9,78\%\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{8pt}
+      \begin{caixa}\small
+        \textbf{Interpretação}: o arrependimento guia bem quando o ótimo está perto
+        do limite inferior, e menos quando o SLA obriga a pagar acima do mínimo.
+      \end{caixa}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      {\small 7 instâncias sem ótimo provado (CPLEX parou em 15 min)}\\[3pt]
+      \scriptsize
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{CPLEX 15 min} & ILS 10 s & GLS 10 s\\
+        \cmidrule(lr){2-3}
+        Inst. & lim. inf. & solução & médio & custo\\
+        \midrule
+        1502 & 210,0 &  502 & 352,45 & \textbf{323}\\
+        1504 & 166,9 &  934 & 227,45 & \textbf{202}\\
+        1506 & 264,7 &  437 & 362,75 & \textbf{332}\\
+        1508 & 190,3 &  868 & 449,40 & \textbf{416}\\
+        1509 & 206,2 & 1064 & 276,55 & \textbf{254}\\
+        1513 & 190,0 &  272 & 226,65 & \textbf{203}\\
+        1515 & 229,4 &  347 & 329,35 & \textbf{290}\\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{6pt}
+      \small\raggedright
+      Em 10 s, os dois métodos superam a solução do CPLEX após 15 min, e a
+      solução da GLS é a melhor conhecida nas 7.
+    \end{column}
+  \end{columns}
+  \note{O C50 é o perfil em que a GLS fica mais longe do ótimo: na 1505, 315 para
+  um ótimo de 302. Ainda assim, é melhor que a ILS nas 15. Nas 7 sem ótimo provado,
+  a referência é a própria GLS, então o gap dela ali é nulo por construção; por isso
+  as conclusões sobre esse perfil se apoiam em poucos casos. Interprete: o
+  arrependimento guia bem quando o ótimo está perto do limite inferior, e menos
+  quando o SLA obriga a pagar acima do mínimo.}
+\end{frame}
+
+\begin{frame}{Apoio: A instância 100}
+  \small
+  \begin{itemize}
+    \item Única das 94 em que a GLS não alcança o ótimo: \textbf{102} contra
+      ótimo \textbf{101} (ILS: média 425,70; melhor execução 264).
+    \item Ocupação de \textbf{98\%} da capacidade (536 de 546), contra mediana de
+      60\%. $\Smax$ é exatamente o mínimo de serviços que comporta as tarefas.
+    \item A dificuldade não vem do SLA: $\Vmax$ e $\Pmax$ acima da mediana.
+    \item Do custo 102 ao ótimo é preciso \textbf{trocar 6 serviços ao mesmo
+      tempo}. Nem a \sub\ nem um reempacotamento exato de 4 serviços encontra esse
+      movimento; com 120 s, a GLS estagna em 102.
+    \item As oito instâncias de menor folga são as oito de maior tempo do método
+      exato.
+  \end{itemize}
+  \begin{caixa}\small
+    Motiva vizinhanças de \textbf{destruição e reparo} que reorganizem vários
+    serviços de uma vez.
+  \end{caixa}
+  \note{Único caso das 94 em que a GLS não acha o ótimo. A causa é a folga de capacidade, não o SLA: é um empacotamento quase saturado. O último passo exige reorganizar 6 serviços de uma vez, o que nenhuma vizinhança atual faz. O mesmo fenômeno explica as poucas falhas nos perfis T.}
+\end{frame}
+

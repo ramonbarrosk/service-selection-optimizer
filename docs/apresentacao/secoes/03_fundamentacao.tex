@@ -1,0 +1,200 @@
+% =====================================================================
+% Bloco 5a. Método de referência: ILS (2,5 min) — 2 slides
+% =====================================================================
+\section{Método de referência}
+
+% ---------------------------------------------------------------- ILS
+\begin{frame}{Método de referência: ILS de Nascimento e Pinheiro (2025)}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=9mm]
+        \node[blocoils,minimum width=34mm] (o) {ótimo local $\sigma$};
+        \node[bloco,minimum width=34mm,below=of o] (p) {perturbação\\\textbf{aleatória}};
+        \node[bloco,minimum width=34mm,below=of p] (b) {busca local (\mv)};
+        \node[bloco,minimum width=24mm,right=8mm of p] (a) {critério de\\aceitação};
+        \draw[seta] (o) -- (p);
+        \draw[seta] (p) -- (b);
+        \draw[seta] (b.east) -| (a.south);
+        \draw[seta] (a.north) |- (o.east);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{O trabalho de referência}
+      \begin{itemize}
+        \item definiu o problema
+        \item modelo exato (CPLEX, \emph{branch-and-cut})
+        \item uma \ILS, com código e instâncias públicos
+      \end{itemize}
+      \vspace{6pt}
+      \begin{destaque}
+        Cada perturbação ignora as anteriores:\\a ILS \textbf{não guarda memória}.
+      \end{destaque}
+    \end{column}
+  \end{columns}
+  \fonte{Nascimento, D. C.; Pinheiro, R. G. S. Service selection under uncertainty.
+  \emph{Computers \& Operations Research}, 173, 2025.}
+  \note{(1 min) Nascimento e Pinheiro (2025) definiram o problema e propuseram um
+  modelo exato resolvido pelo CPLEX com branch-and-cut e uma ILS. A ILS foge de
+  ótimos locais por perturbações aleatórias: cada perturbação é independente das
+  anteriores, então ela não guarda memória das regiões visitadas. O código Java e
+  as instâncias são públicos, e a comparação deste trabalho usa o código original.}
+\end{frame}
+
+% ---------------------------------------------------------------- ILS: pseudocódigo
+\begin{frame}{ILS: pseudocódigo}
+  \begin{columns}[t]
+    \begin{column}{0.53\textwidth}
+      \begin{algobox}{Algoritmo 1: Busca Local Iterada}
+        \begin{pseudo}[\small]
+          \Li $\sigma \gets \fn{SoluçãoInicial}()$\\
+          \Li $\sigma \gets \fn{BuscaLocal}(\sigma)$;\ \ $\sigma^* \gets \sigma$\\
+          \Li \kw{enquanto} não atingir o critério de parada \kw{faça}\\
+          \Li \> $\sigma' \gets \fn{Perturbação}(\sigma)$\\
+          \Li \> $\sigma' \gets \fn{BuscaLocal}(\sigma')$\\
+          \Li \> \kw{se} $f(\sigma') < f(\sigma^*)$ \kw{então} $\sigma^* \gets \sigma'$\\
+          \Li \> $\sigma \gets \fn{CritérioDeAceitação}(\sigma, \sigma')$\\
+          \Li \kw{fim enquanto}\\
+          \Li \kw{retorne} $\sigma^*$
+        \end{pseudo}
+      \end{algobox}
+      {\scriptsize\color{tinta2} Fonte: Lourenço, Martin e Stützle (2003).}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \textbf{Na ILS de referência}\\[6pt]
+      \renewcommand{\arraystretch}{1.5}
+      \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}
+        \fn{Inicial} & gulosa, por confiabilidade\\
+        \fn{BuscaLocal} & \emph{best improvement}, \mv\\
+        \fn{Perturbação} & 6 → 1 \mv s aleatórios\\
+        SLA & recalculado do zero
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \note{(1 min 30 s) A solução inicial é gulosa, com os serviços em ordem crescente
+  de probabilidade de violação. A busca local usa best improvement na vizinhança
+  MOVE. A perturbação aplica MOVEs aleatórios viáveis, em número que diminui ao
+  longo das iterações, de 6 para 1. O SLA é recalculado do zero, em
+  $O(n V_{\max})$, quando o MOVE aumenta a probabilidade de violação. As chamadas
+  são de 10.000 iterações, repetidas até o orçamento acabar. A perturbação é o
+  ponto delicado: fraca demais, volta ao mesmo ótimo; forte demais, vira reinício
+  aleatório.}
+\end{frame}
+
+% =====================================================================
+% Bloco 5b. Fundamentação: GLS e GFLS (3 min) — 3 slides
+% =====================================================================
+\section{Fundamentação}
+
+% ---------------------------------------------------------------- GLS
+\begin{frame}{Busca Local Guiada (GLS)}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=8mm]
+        \node[blocogls,minimum width=34mm] (o) {ótimo local $\hat\sigma$};
+        \node[bloco,minimum width=34mm,below=of o] (p) {penaliza as \emph{features}\\de maior utilidade};
+        \node[bloco,minimum width=34mm,below=of p] (b) {busca local em $h$};
+        \draw[seta] (o) -- (p);
+        \draw[seta] (p) -- (b);
+        \draw[seta] (b.east) -- ++(10mm,0) |- (o.east);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      {\GLS\ \small(Voudouris e Tsang, 1999)}\\[8pt]
+      \[
+        h(\sigma) = g(\sigma) + \lambda \sum_k \rho_k\, I_k(\sigma)
+      \]
+      penalidades $\rho_k$ $=$ \textbf{memória} da busca
+
+      \vspace{14pt}
+      \begin{destaqueazul}\centering
+        \textbf{Lacuna}: GLS nunca aplicada a alocação com restrição de chance
+      \end{destaqueazul}
+    \end{column}
+  \end{columns}
+  \note{(1 min) A GLS muda a função, e não a solução. $g$ é o custo real, $I_k$
+  indica se a feature está na solução, $\rho_k$ conta as penalizações. As
+  penalidades se acumulam e são a memória da busca: características que se repetem
+  nos ótimos locais ficam mais caras, e a busca vai para regiões ainda não
+  exploradas. Lacuna: na literatura consultada, a GLS nunca foi aplicada a
+  problemas de alocação com restrição de chance. A pergunta do trabalho é se a GLS,
+  com memória, supera a ILS, sem memória.}
+\end{frame}
+
+% ---------------------------------------------------------------- GLS: pseudocódigo
+\begin{frame}{GLS: pseudocódigo}
+  \begin{columns}[t]
+    \begin{column}{0.55\textwidth}
+      \begin{algobox}{Algoritmo 2: Busca Local Guiada}
+        \begin{pseudo}[\small]
+          \Li $\sigma \gets \fn{SoluçãoInicial}()$;\ \ $\sigma^* \gets \sigma$\\
+          \Li $\rho_k \gets 0$ para toda \emph{feature} $k$\\
+          \Li \kw{enquanto} não atingir o critério de parada \kw{faça}\\
+          \Li \> $\sigma \gets \fn{BuscaLocal}(\sigma, \rho, \lambda)$\cmt{minimiza $h$}\\
+          \Li \> \kw{se} $g(\sigma) < g(\sigma^*)$ \kw{então} $\sigma^* \gets \sigma$\\
+          \Li \> \kw{para cada} $k$ de utilidade máxima em $\sigma$ \kw{faça}\\
+          \Li \> \> $\rho_k \gets \rho_k + 1$\\
+          \Li \kw{fim enquanto}\\
+          \Li \kw{retorne} $\sigma^*$
+        \end{pseudo}
+      \end{algobox}
+      {\scriptsize\color{tinta2} Fonte: Voudouris e Tsang (1999).}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      Utilidade de penalizar $k$:
+      \[
+        \mathit{util}_k(\hat\sigma) = I_k(\hat\sigma)\,\frac{c_k}{1+\rho_k}
+      \]
+      \vspace{4pt}
+      favorece \emph{features} \textbf{caras} e \textbf{pouco penalizadas}
+    \end{column}
+  \end{columns}
+  \note{(1 min) A busca local minimiza $h$, mas a melhor solução é guardada pelo
+  custo real $g$. A utilidade favorece features caras e pouco penalizadas: o
+  denominador $1+\rho_k$ faz as penalidades se espalharem entre as diferentes
+  características ruins, em vez de insistir sempre na mesma. A escolha de $c_k$ é
+  justamente a primeira contribuição.}
+\end{frame}
+
+% ---------------------------------------------------------------- GFLS
+\begin{frame}{Guided Fast Local Search (GFLS)}
+  \begin{columns}[t]
+    \begin{column}{0.55\textwidth}
+      \begin{algobox}{Algoritmo 3: GLS com ativação de subvizinhanças}
+        \begin{pseudo}[\small]
+          \Li $\sigma \gets \fn{SoluçãoInicial}()$;\ \ $\sigma^* \gets \sigma$;\ \ $\rho \gets 0$\\
+          \Li ativa todas as subvizinhanças\\
+          \Li \kw{enquanto} não atingir o critério de parada \kw{faça}\\
+          \Li \> \kw{enquanto} existe subvizinhança ativa $u$ \kw{faça}\\
+          \Li \> \> \kw{se} $u$ tem movimento que reduz $h$ \kw{então}\\
+          \Li \> \> \> aplica o movimento\\
+          \Li \> \> \> ativa as subvizinhanças alteradas\\
+          \Li \> \> \kw{senão} desativa $u$\\
+          \Li \> \kw{se} $g(\sigma) < g(\sigma^*)$ \kw{então} $\sigma^* \gets \sigma$\\
+          \Li \> penaliza as \emph{features} de utilidade máxima\\
+          \Li \> ativa só as subvizinhanças dessas \emph{features}\\
+          \Li \kw{retorne} $\sigma^*$
+        \end{pseudo}
+      \end{algobox}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      Uma subvizinhança por componente, com bit \textbf{ativa/inativa}
+
+      \vspace{10pt}
+      depois de penalizar, só reexamina as subvizinhanças \textbf{perto} das
+      \emph{features} penalizadas
+
+      \vspace{10pt}
+      {\color{tinta2}na GLS proposta: uma por \textbf{serviço}}
+    \end{column}
+  \end{columns}
+  \note{(1 min) A GFLS combina a GLS com a Fast Local Search de Voudouris e Tsang. A
+  vizinhança é dividida em subvizinhanças, uma por componente da solução (no
+  caixeiro-viajante, uma por cidade), cada uma com um bit ativa/inativa. Depois de
+  uma penalização, $h$ só muda perto das features penalizadas, então a descida
+  recomeça examinando poucas subvizinhanças. Ela não cria vizinhança nova: só evita
+  voltar a regiões em que já se sabe que não há melhoria. Na GLS proposta, uma
+  subvizinhança por serviço, porque a SUBST envolve pares de serviços.}
+\end{frame}
