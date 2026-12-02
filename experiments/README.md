@@ -27,10 +27,11 @@ Os scripts devem ser executados a partir da raiz do repositório.
 | [`12_ils_melhorado`](12_ils_melhorado) | nov/2026 | O ILS#3 com avaliação incremental e substituição de serviço alcança a GLS? | Não nas instâncias de referência nem nos perfis T. No C50, o ILS corrigido e melhorado empata com a GLS (7 × 8, p = 0,67). |
 | [`13_calibrada_20exec`](13_calibrada_20exec) | nov/2026 | Como a GLS calibrada pelo irace se compara ao ILS com 20 execuções, contando a construção inicial no tempo? | Base do capítulo de resultados. Nas 94 de referência, GLS 90/94 ótimos contra 20/94 do ILS em 0,55 s, e 93/94 contra 87/94 em 10 s, sem nenhuma instância pior (Wilcoxon p < 1e-22). |
 | [`14_ils_cpp`](14_ils_cpp) | nov/2026 | Quanto da diferença ILS × GLS vem da linguagem? | Porte do ILS#3 para C++ (`tools/ils_run.cpp`), validado contra o Java (custos sem diferença significativa, cerca de 3,3× mais rápido). O ILS em C++ melhora sobre o Java, mas a GLS não perde em nenhuma instância. |
+| [`15_gfls_configuracao_final`](15_gfls_configuracao_final) | dez/2026 | A GFLS contribui na configuração calibrada? | Sim: com GFLS, 90/94 instâncias no ótimo e gap de 0,30% em 0,55 s; sem, 85/94 e 1,19%. Nenhuma instância piora. |
 
 ## O que ainda roda na versão atual
 
-Somente as fases **06 a 12** usam o código atual da GLS. O experimento C++ fica em
+Somente as fases **06 a 15** usam o código atual da GLS. O experimento C++ fica em
 `06_gls_melhorias/compare_gls_improvements.cpp` e é compilado com
 `make experiment-gls-improvements`. Os alvos `make run-gls-*` reproduzem os experimentos
 da fase 06, e `make run-gls-ablation` reproduz a ablação da fase 08.
